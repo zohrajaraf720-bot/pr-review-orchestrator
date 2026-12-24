@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prreview"
+version = "0.1.0"
+description = "Multi-agent PR review and architectural regression detection"
+requires-python = ">=3.11"
+# Lower bounds only. After `pip install -e ".[dev]"`, run `pip freeze > requirements.lock` and keep it committed.
+dependencies = [
+  "pydantic>=2.6",
+  "networkx>=3.2",
+  "tree-sitter>=0.22",
+  "tree-sitter-python>=0.21",
+  "lizard>=1.17",
+  "radon>=6.0",
+  "pyyaml>=6.0",
+  "httpx>=0.27",
+  "typer>=0.12",
+  "python-dotenv>=1.0",
+  "packaging>=23.0",
+  "langgraph>=0.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.5", "mypy>=1.8", "import-linter>=2.0"]
+security = ["semgrep"]            # runs inside the Linux analyser container (SANDBOX_MODE=docker) or WSL2 (none)
+data = ["datasets>=2.19", "huggingface_hub>=0.23"]
+web = ["fastapi>=0.115", "uvicorn>=0.30"]
+
+[project.scripts]
+prreview = "prreview.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -m 'not integration and not docker'"
+markers = [
+  "integration: tests that require a running local Ollama instance",
+  "docker: tests that require a working Docker daemon",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = ["scripts", "docs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[[tool.mypy.overrides]]
+module = ["networkx", "networkx.*", "yaml", "yaml.*", "lizard", "lizard.*", "radon", "radon.*"]
+ignore_missing_imports = true
